@@ -386,7 +386,7 @@ ggsave(
 )
 
 
-## Combine and summarize validation results -------------------------------
+# Combine and summarize validation results -------------------------------
 
 # read in all the S3N results and extract just the runtimes for benchmarking
 s3nparams = s3nfiles |>
