@@ -12,13 +12,15 @@ batch_id_padded=`printf "%02d" $batch_id`
 num_batches=$1
 batch_size=$2
 nneighbors=$3
+dataset=${4:-Region5}
 
 echo batch_id $batch_id of $num_batches batches
 echo batch_size $batch_size
 echo $nneighbors neighbors per pred point
+echo dataset $dataset
 
 # if [ ! -z $SLURM_JOB_NAME ]; then module load R-bundle-CRAN; echo "module loaded"; else echo "module not loaded"; fi
 
-Rscript code/all_predsobs.R $batch_id $batch_size $nneighbors # &> R_outfiles/all_predsobs_$batch_id_padded.Rout
+Rscript code/all_predsobs.R $batch_id $batch_size $nneighbors $dataset # &> R_outfiles/all_predsobs_$batch_id_padded.Rout
 
 echo batch_id $batch_id finished

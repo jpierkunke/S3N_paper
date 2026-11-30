@@ -4,6 +4,7 @@ nprocs=4
 num_batches=$1
 batch_size=$2
 nneighbors=$3
+# optional 4th argument: dataset (defaults to Region5), passed on to all_predsobs.sh
 
 echo num_batches $num_batches
 echo batch_size $batch_size

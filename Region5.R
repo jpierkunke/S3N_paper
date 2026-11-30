@@ -27,13 +27,16 @@ comid_huc12_path = paste0(data_path, "match_COMID_to_HUC12/") # data matching CO
 fish_path = paste0(data_path, "fish/") # fish survey data
 
 # default location for where to save preprocessing output from this script
-preproc_output = "pwdists/input/"
+preproc_output = "pwdists/Region5/input/"
+# Region 5 inputs and outputs live in their own folder (pwdists/Region5/) so
+# that the benchmarking simulations, which also write to pwdists/, cannot
+# overwrite them
 # where to save data to use as input in computing pairwise distances
-pwdist_input_dir = "pwdists/input/"
+pwdist_input_dir = "pwdists/Region5/input/"
 # where to find the preds-obs pairwise distance results from the cluster
-pwdist_predsobs_dir = "pwdists/output_predsobs/"
+pwdist_predsobs_dir = "pwdists/Region5/output_predsobs/"
 # where to find the obs-obs pairwise distance results from the cluster
-pwdist_obsobs_dir = "pwdists/output_obsobs/"
+pwdist_obsobs_dir = "pwdists/Region5/output_obsobs/"
 est_pred_results_dir = "Region5_results/"
 
 # envir covars preprocessing ----------------------------------------------
@@ -160,7 +163,7 @@ toc() # Add obs to LSN: 21.916 sec elapsed
 # neighbor variables are just for estimation
 
 # tic("Obs-obs distances")
-# system('cd pwdists; ./scripts/all_obsobs.sh')
+# system('cd pwdists; ./scripts/all_obsobs.sh Region5')
 # toc() # Obs-obs distances: sec elapsed
 # 
 # # Compute preds-obs pairwise distances and neighbor variables for prediction --
@@ -169,7 +172,7 @@ toc() # Add obs to LSN: 21.916 sec elapsed
 # # determine batch number and size based on number of (unobserved) prediction points
 # batch_info = get_preds_batch_info( nrow(preds) - nrow(obs) )
 # m=10 # use 10 neighbors
-# args = sprintf("%i %i %i", batch_info$n, batch_info$size, m)
+# args = sprintf("%i %i %i %s", batch_info$n, batch_info$size, m, "Region5")
 # system(paste('cd pwdists; ./scripts/run_pwdist_locally.sh', args))
 # system(paste('cd pwdists; ./scripts/combine_pred_neighbors.sh', args))
 # toc() # Preds-obs distances: sec elapsed
@@ -219,7 +222,7 @@ fish_region5 = fish %>%
 # 164645        7533 
 
 save(preds, obs, fish_region5, 
-     file = paste0(pwdist_input_dir, "preds_obs_fish_for_estimation.RData"))
+     file = paste0(pwdist_input_dir, "preds_obs_fish_for_estimation_Region5.RData"))
 
 count_each_species_in_fish(
   fish_region5,
@@ -237,10 +240,11 @@ count_each_species_in_fish(
 # for previous version of code, see Region5_est_pred_pipeline.R located in
 # ~/Documents/UW/Research/Julian-Olden-SAFS/BRISC_stream/extras/
 
-pwdist_obsobs_dir = "Region5_cluster_results/"
-pwdist_predsobs_dir = "Region5_cluster_results/"
+# if the pairwise distances were computed on a cluster, copy the contents of
+# pwdists/Region5/output_obsobs/ and pwdists/Region5/output_predsobs/ from the
+# cluster into the same folders here
 
-# needed for estimation and prediction: preds_obs_fish_for_estimation.RData loads preds, obs, fish_region5
+# needed for estimation and prediction: preds_obs_fish_for_estimation_Region5.RData loads preds, obs, fish_region5
 # - if you also want streams, load this first then overwrite preds and obs with the next line
 load(paste0(pwdist_input_dir, "preds_obs_pwdist_input_data_Region5.RData"))
 load(paste0(pwdist_input_dir, "preds_obs_fish_for_estimation_Region5.RData"))
@@ -258,69 +262,17 @@ load(paste0(pwdist_predsobs_dir, "pred_neighbors.rda"))
 
 ## for all species ----------------------------
 
-load(paste0(est_pred_results_dir, "nobs_by_species.rda"))
-# load(paste0(est_pred_results_dir, "Region5_est_pred_results.RData"))
-
-# results_by_species = list()
-bs = list()
-nspecies = length(nobs_by_species$Common_Name)
-
-mem.maxVSize(20000)
-tic("Estimation and prediction for all species")
-for(s_ind in 1:nspecies){ #1:nspecies){ #for(s_ind in 1:nspecies){ # for(s_ind in 1:5){
-  common_name = nobs_by_species$Common_Name[s_ind]
-  cat("\n----------------------------------------------", fill = TRUE)
-  cat(paste0("Species ", s_ind, " of ", nspecies, ": ", common_name), fill = TRUE)
-  cat("----------------------------------------------", fill = TRUE)
-  
-  # results = tryCatch({
-  #   get_regional_estimate_for_species(
-  #     common_name, 
-  #     fish_region5, obs, preds,
-  #     obs_neighbors, pred_neighbors,
-  #     obsobs_dist, obsobs_wt,
-  #     nugget_status = 1, verbose = FALSE)
-  # }, error = function(err) {
-  #   # error handler picks up where error was generated
-  #   print(err)
-  #   return(NA)
-  # })
-  
-  results = tryCatch({
-    BRISC_bootstrap(results_by_species[[common_name]]$estimation, n_boot = 20)
-  }, error = function(err) {
-    # error handler picks up where error was generated
-    print(err)
-    return(NA)
-  })
-  
-  bs[[common_name]] = results
-  
-}
-toc()
-# save(results_by_species,
-#      file = paste0(est_pred_results_dir, "Region5_est_pred_results.RData"))
-save(bs,
-     file = paste0(est_pred_results_dir, "Region5_bs.RData"))
-beep(3)
-
-
-## set all weights to 1 ----------------------------
+# estimation and prediction for every species, using the tail-up weights;
+# these are the results reported in the paper
 
 load(paste0(est_pred_results_dir, "nobs_by_species.rda"))
 
 results_by_species = list()
 nspecies = length(nobs_by_species$Common_Name)
 
-# set weights to 1:
-obsobs_wt = matrix(1, nrow = n, ncol = n)
-obs_neighbors$nnWt = rep(1, length(obs_neighbors$nnWt))
-obs_neighbors$Dwt = rep(1, length(obs_neighbors$Dwt))
-pred_neighbors$nnWght = rep(1, length(pred_neighbors$nnWght))
-
 mem.maxVSize(20000)
 tic("Estimation and prediction for all species")
-for(s_ind in 1:nspecies){ #for(s_ind in 1:nspecies){ # for(s_ind in 1:5){
+for(s_ind in 1:nspecies){
   common_name = nobs_by_species$Common_Name[s_ind]
   cat("\n----------------------------------------------", fill = TRUE)
   cat(paste0("Species ", s_ind, " of ", nspecies, ": ", common_name), fill = TRUE)
@@ -348,12 +300,93 @@ save(results_by_species,
 beep(3)
 
 
+## bootstrap for all species ----------------------------
+
+# parametric bootstrap (20 replicates per species) starting from the
+# estimation results above; boot.time[3] in each result is the elapsed time
+
+load(paste0(est_pred_results_dir, "nobs_by_species.rda"))
+load(paste0(est_pred_results_dir, "Region5_est_pred_results.RData"))
+
+bs = list()
+nspecies = length(nobs_by_species$Common_Name)
+
+mem.maxVSize(20000)
+tic("Bootstrap for all species")
+for(s_ind in 1:nspecies){
+  common_name = nobs_by_species$Common_Name[s_ind]
+  cat("\n----------------------------------------------", fill = TRUE)
+  cat(paste0("Species ", s_ind, " of ", nspecies, ": ", common_name), fill = TRUE)
+  cat("----------------------------------------------", fill = TRUE)
+  
+  results = tryCatch({
+    BRISC_bootstrap(results_by_species[[common_name]]$estimation, n_boot = 20)
+  }, error = function(err) {
+    # error handler picks up where error was generated
+    print(err)
+    return(NA)
+  })
+  
+  bs[[common_name]] = results
+  
+}
+toc()
+save(bs,
+     file = paste0(est_pred_results_dir, "Region5_bs.RData"))
+beep(3)
+
+
+## sensitivity check: all weights set to 1 (not used in the paper) ----------
+
+# refits every species with all tail-up weights set to 1, to see how much the
+# weights matter; uses copies of the neighbor objects so the weighted objects
+# above are left unchanged, and saves to its own file
+
+run_weights_1_check = FALSE
+
+if(run_weights_1_check){
+  n = nrow(obs)
+  obsobs_wt_1 = matrix(1, nrow = n, ncol = n)
+  obs_neighbors_1 = obs_neighbors
+  obs_neighbors_1$nnWt = rep(1, length(obs_neighbors_1$nnWt))
+  obs_neighbors_1$Dwt = rep(1, length(obs_neighbors_1$Dwt))
+  pred_neighbors_1 = pred_neighbors
+  pred_neighbors_1$nnWght = rep(1, length(pred_neighbors_1$nnWght))
+  
+  results_by_species_wt1 = list()
+  nspecies = length(nobs_by_species$Common_Name)
+  
+  tic("Estimation and prediction for all species, weights set to 1")
+  for(s_ind in 1:nspecies){
+    common_name = nobs_by_species$Common_Name[s_ind]
+    cat(paste0("Species ", s_ind, " of ", nspecies, ": ", common_name), fill = TRUE)
+    
+    results = tryCatch({
+      get_regional_estimate_for_species(
+        common_name, 
+        fish_region5, obs, preds,
+        obs_neighbors_1, pred_neighbors_1,
+        obsobs_dist, obsobs_wt_1,
+        nugget_status = 1, verbose = FALSE)
+    }, error = function(err) {
+      print(err)
+      return(NA)
+    })
+    
+    results_by_species_wt1[[common_name]] = results
+  }
+  toc()
+  save(results_by_species_wt1,
+       file = paste0(est_pred_results_dir, "Region5_est_pred_results_weights1.RData"))
+}
+
+
 # Diagnostics ----------------------
 
-load("pwdists/input/preds_obs_pwdist_input_data_Region5.RData")
-load("pwdists/input/preds_obs_fish_for_estimation_Region5.RData")
-load("Region5_results/Region5_est_pred_results.RData")
-load("Region5_results/nobs_by_species.rda")
+load(paste0(pwdist_input_dir, "preds_obs_pwdist_input_data_Region5.RData"))
+load(paste0(pwdist_input_dir, "preds_obs_fish_for_estimation_Region5.RData"))
+load(paste0(est_pred_results_dir, "Region5_est_pred_results.RData"))
+load(paste0(est_pred_results_dir, "nobs_by_species.rda"))
 
 # update Nov 14 2025: remove 24 species that are identified only at the genus level
 results_by_species = results_by_species[!str_detect(tolower(names(results_by_species)), "genus")]
@@ -366,7 +399,7 @@ nobs_by_species = nobs_by_species[!str_detect(tolower(nobs_by_species$Common_Nam
 nobs_by_species = nobs_by_species[!str_detect(tolower(nobs_by_species$Common_Name), "subspecies"),]
 n_species = nrow(nobs_by_species)
 
-# col 1 = COMID, cols 2 through end are the 309 different species observed in Region 5
+# col 1 = COMID, cols 2 through end are the species observed in Region 5 (one column per species)
 density_by_site_obs = matrix(nrow = n, ncol = n_species+1)
 density_by_site_obs[,1] = preds$COMID[1:n]
 

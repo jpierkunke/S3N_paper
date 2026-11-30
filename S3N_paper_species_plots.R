@@ -9,7 +9,7 @@ library(palettes)
 library(paletteer)
 library(scales)
 
-load("pwdists/input/preds_obs_pwdist_input_data_Region5.RData")
+load("pwdists/Region5/input/preds_obs_pwdist_input_data_Region5.RData")
 
 # these results used 20 bootstrap reps
 est_pred_results_dir = "Region5_results/"
@@ -50,7 +50,7 @@ for(s_ind in 1:nspecies){
   
   bs_results = rbind(bs_results, this_species)
   
-  bs_times[s_ind] = bs[[s_ind]]$boot.time[1]
+  bs_times[s_ind] = bs[[s_ind]]$boot.time[3] # elapsed time (boot.time[1] is user CPU time)
 }
 summary(bs_times)
 # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -647,7 +647,7 @@ plot_pred_density_map_updated4(
 # for now (Nov 2), I'll go with updated3
 
 
-nhd <- read_csv("~/Documents/UW/Research/Julian-Olden-SAFS/Data_Region5/NHDPlusV2/nhd.csv") |>
+nhd <- read_csv("input_data/NHDPlusV2/nhd.csv") |>
   select(COMID, StreamOrde)
 
 # before I set the 217 NAs to 1:

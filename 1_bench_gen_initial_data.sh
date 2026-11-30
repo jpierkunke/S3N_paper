@@ -23,9 +23,9 @@ param_combo=$((SLURM_ARRAY_TASK_ID+1)) # each job ID corresponds to a line of th
 echo "task id ${param_combo}"
 
 # read in text file with all the parameter combinations
-# read -r nw nobs <<< '$(sed -n "{$param_combo}{p;q}" bench_param_combos.txt)'
-nw=$(sed -n "$param_combo{p;q}" bench_param_combos.txt | cut -d" " -f1)
-nobs=$(sed -n "$param_combo{p;q}" bench_param_combos.txt | cut -d" " -f2)
+# bench_params.txt is tab-delimited: nw, nobs, time limit, memory (one line per combination)
+nw=$(sed -n "$param_combo{p;q}" bench_params.txt | cut -f1)
+nobs=$(sed -n "$param_combo{p;q}" bench_params.txt | cut -f2)
 
 echo "Generating input data for network ${nw}, nobs ${nobs}"
 

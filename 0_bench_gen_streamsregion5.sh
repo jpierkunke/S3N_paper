@@ -11,5 +11,5 @@
 source /home/r61g491/.bashrc
 mamba activate r4.5.1.S3N
 
-Rscript bench_gen_streamsregion5.R &> R_outfiles/genReg5.Rout
+Rscript 0_bench_gen_streamsregion5.R &> R_outfiles/genReg5.Rout
 

@@ -13,14 +13,17 @@ library(labelled)
 args <- commandArgs(trailingOnly = TRUE)
 batch_size = as.numeric(args[1])
 m = as.numeric(args[2])
+# dataset: name of the subfolder of pwdists/ holding this dataset's output
+# folders, e.g. "Region5" (see all_obsobs.R)
+dataset = if(length(args) >= 3) args[3] else "Region5"
 
 # assumes this script is in a subfolder of the directory containing the other folders
 base_dir = getwd()
-cat("base_dir", fill=TRUE)
+cat(base_dir, fill=TRUE)
 # location of obs neighbors for prediction (an input to this script)
-obs_dir = paste0(base_dir, "/output_obsobs/")
+obs_dir = paste0(base_dir, "/", dataset, "/output_obsobs/")
 # location to write combined preds neighbors (output from this script)
-out_dir = paste0(base_dir, "/output_predsobs/")
+out_dir = paste0(base_dir, "/", dataset, "/output_predsobs/")
 
 source(paste0(base_dir, "/../S3N_functions.R"))
 

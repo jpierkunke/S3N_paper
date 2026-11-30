@@ -24,8 +24,8 @@ library(tictoc)
 ```
 
 ```{r}
-# load("pwdists/input/preds_obs_pwdist_input_data_Region5.RData")
-# load("pwdists/input/preds_obs_fish_for_estimation_Region5.RData")
+# load("pwdists/Region5/input/preds_obs_pwdist_input_data_Region5.RData")
+# load("pwdists/Region5/input/preds_obs_fish_for_estimation_Region5.RData")
 # load("Region5_results/Region5_est_pred_results.RData")
 # load("Region5_results/nobs_by_species.rda")
 # 
@@ -40,7 +40,7 @@ library(tictoc)
 # nobs_by_species = nobs_by_species[!str_detect(tolower(nobs_by_species$Common_Name), "subspecies"),]
 # n_species = nrow(nobs_by_species)
 # 
-# # col 1 = COMID, cols 2 through end are the 309 different species observed in Region 5
+# # col 1 = COMID, cols 2 through end are the species observed in Region 5 (one column per species)
 # density_by_site_obs = matrix(nrow = n, ncol = n_species+1)
 # density_by_site_obs[,1] = preds$COMID[1:n]
 # 
@@ -179,7 +179,7 @@ library(tictoc)
 ```
 
 ```{r}
-load("Region5_diagnostics.RData.RData")
+load("Region5_diagnostics.RData")
 n_species = nrow(diagnostics)
 plot_dir = "Region5_results/"
 ```
@@ -245,7 +245,7 @@ ggsave(filename = paste0(plot_dir, "pred_time.png"),
 #        width = 8, height = 3, units = "in")
 ```
 
-@fig-runtimes shows the distribution of estimation and prediction runtimes across species. On average, estimation and prediction for a given species took `r round(mean(diagnostics$estimation_time), 2)` seconds and `r round(mean(diagnostics$prediction_time), 2)` seconds, respectively. Total estimation and prediction time across all 309 species was `r round((sum(diagnostics$prediction_time) + sum(diagnostics$estimation_time))/3600, 2)` hours.
+@fig-runtimes shows the distribution of estimation and prediction runtimes across species. On average, estimation and prediction for a given species took `r round(mean(diagnostics$estimation_time), 2)` seconds and `r round(mean(diagnostics$prediction_time), 2)` seconds, respectively. Total estimation and prediction time across all `r n_species` species was `r round((sum(diagnostics$prediction_time) + sum(diagnostics$estimation_time))/3600, 2)` hours.
 
 ## Number of observations per species
 
@@ -468,7 +468,7 @@ ggsave(filename = paste0(plot_dir, "median_neg_vs_pos_density.png"),
 tbl_cor_by_spec = data.frame(matrix(summary(diagnostics$cor_obs_pred), nrow=1))
 names(tbl_cor_by_spec) = names(summary(diagnostics$cor_obs_pred))
 
-sd(tbl_cor_by_spec)
+sd(diagnostics$cor_obs_pred, na.rm = TRUE)
 
 kable(tbl_cor_by_spec, digits = 3)
 ```

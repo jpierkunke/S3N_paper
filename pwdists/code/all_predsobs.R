@@ -14,6 +14,9 @@ args <- commandArgs(trailingOnly = TRUE)
 batch_id = as.numeric(args[1])
 batch_size = as.numeric(args[2])
 m = as.numeric(args[3])
+# dataset: name of the subfolder of pwdists/ holding this dataset's input/ and
+# output folders, e.g. "Region5" (see all_obsobs.R)
+dataset = if(length(args) >= 4) args[4] else "Region5"
 
 cat(paste("Batch ID", batch_id, "with batch size", batch_size, 
           "and", m, "neighbors per preds point"), fill=TRUE)
@@ -21,8 +24,8 @@ cat(paste("Batch ID", batch_id, "with batch size", batch_size,
 # assumes this script is in a subfolder of the directory containing the other folders
 base_dir = getwd()
 cat(base_dir, fill=TRUE)
-out_dir = paste0(base_dir, "/output_predsobs/")
-data_dir = paste0(base_dir, "/input/")
+out_dir = paste0(base_dir, "/", dataset, "/output_predsobs/")
+data_dir = paste0(base_dir, "/", dataset, "/input/")
 
 source(paste0(base_dir, "/../S3N_functions.R"))
 
@@ -30,7 +33,7 @@ source(paste0(base_dir, "/../S3N_functions.R"))
 
 # should contain an sf object called obs that has one row per COMID where
 # fish were observed and COMID is in preds
-load(paste0(data_dir,"preds_obs_pwdist_input_data.RData"))
+load(paste0(data_dir, "preds_obs_pwdist_input_data_", dataset, ".RData"))
 
 if(n_distinct(obs$COMID) != nrow(obs)){
   cat(paste("obs contains", n_distinct(obs$COMID), "unique COMIDs, but obs has", nrow(obs), "rows."), fill=TRUE)

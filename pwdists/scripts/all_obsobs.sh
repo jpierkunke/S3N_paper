@@ -6,8 +6,12 @@
 #SBATCH --nodes 1
 #SBATCH --output std_outfiles/all_obsobs_%j.out
 
+# usage: ./scripts/all_obsobs.sh [dataset] (dataset defaults to Region5)
 nneighbors=10
+dataset=${1:-Region5}
 
-Rscript code/all_obsobs.R $nneighbors
+echo dataset $dataset
+
+Rscript code/all_obsobs.R $nneighbors $dataset
 
 

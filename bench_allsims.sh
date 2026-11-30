@@ -17,7 +17,7 @@ nomp=4 # value to which we will set OMP_NUM_THREADS for all sims
 
 echo "Number of parameter combinations: ${nparam_combos}"
 
-# for each line of bench_param_combos.txt (each parameter combination)...
+# for each line of bench_params.txt (each parameter combination)...
 param_combo=1
 while read -r nw nobs time_limit mem_alloc; do
         

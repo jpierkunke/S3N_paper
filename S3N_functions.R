@@ -694,9 +694,9 @@ prep_to_compute_pwdist_region5 = function(streams, fish, pred_path, out_dir,
     relocate(ptID) %>%
     arrange(ptID)
   
-  cat("Writing obs, preds, streams to file preds_obs_pwdist_input_data.RData for computing pairwise distances...", fill=TRUE)
+  cat("Writing obs, preds, streams to file preds_obs_pwdist_input_data_Region5.RData for computing pairwise distances...", fill=TRUE)
   tic("Writing obs, preds, streams to file")
-  save(streams, preds, obs, file = paste0(out_dir, "preds_obs_pwdist_input_data.RData"))
+  save(streams, preds, obs, file = paste0(out_dir, "preds_obs_pwdist_input_data_Region5.RData"))
   toc()
   
   cat("Done.", fill=TRUE)
@@ -1268,7 +1268,7 @@ compute_pwdists_pred_obs_rep = function(preds, obs, streams, m,
     cat("Saving distances and spatial weights to file for use in prediction...", fill = TRUE)
     # save to file these lookup matrices for obsobs dists and weights
     save(obsobs_dist, obsobs_wt,
-         file = paste0(pwdist_obsobs_dir, "obsobs_dist_wt_nw", 
+         file = paste0(out_dir, "obsobs_dist_wt_nw", 
                        nw, "_nobs", nobs, "_rep", rep, ".rda"))
     
     neighbors = list(nnIndx = nnIndx, nnDist = nnDist, nnWght = nnWght)
@@ -1277,7 +1277,7 @@ compute_pwdists_pred_obs_rep = function(preds, obs, streams, m,
     
     # save to file these neighbor variables
     cat("Saving neighbor variables to file...", fill = TRUE)
-    save(obs_neighbors, file = paste0(pwdist_obsobs_dir, "obs_neighbors_nw", 
+    save(obs_neighbors, file = paste0(out_dir, "obs_neighbors_nw", 
                                       nw, "_nobs", nobs, "_rep", rep, ".rda"))
     
     obsobs_dist = obsobs_dist + t(obsobs_dist)
