@@ -20,7 +20,7 @@ mkdir -p R_outfiles std_outfiles stdout rout_S3N rout_SSN \
          pwdists/Region5/input pwdists/Region5/output_obsobs pwdists/Region5/output_predsobs
 ```
 
-The scripts in `pwdists/` take an optional dataset name (default `Region5`) and read and write only in `pwdists/<dataset>/`, using the input file `pwdists/<dataset>/input/preds_obs_pwdist_input_data_<dataset>.RData`. This keeps the Region 5 pairwise-distance files separate from the simulation files in `pwdists/`, so the simulations cannot overwrite them. To use them for another network, put its input file in `pwdists/<name>/input/` and pass `<name>` as the last argument to the scripts. (Note: The simulations do not use these scripts; they compute their pairwise distances within 2_bench_one_sim_S3N.R.)
+The scripts in `pwdists/` take an optional dataset name (default `Region5`) and read and write only in `pwdists/<dataset>/`, using the input file `pwdists/<dataset>/input/preds_obs_pwdist_input_data_<dataset>.RData`. This keeps the Region 5 pairwise-distance files separate from the simulation files in `pwdists/`, so the simulations cannot overwrite them. To use them for another network, put its input file in `pwdists/<name>/input/` and pass `<name>` as the last argument to the scripts. (Note: The simulations do not use these scripts; they compute their pairwise distances within `2_bench_one_sim_S3N.R`.)
 
 The slurm scripts (`*.sh`) contain account names, partitions, and environment setup (`source ~/.bashrc; mamba activate ...`) for our cluster; edit these for yours.
 
