@@ -647,7 +647,7 @@ plot_pred_density_map_updated4(
 # for now (Nov 2), I'll go with updated3
 
 
-nhd <- read_csv("input_data/NHDPlusV2/nhd.csv") |>
+nhd <- read_csv("input_data/NHDPlusV2/nhd.csv") |> # made by make_nhd_csv.R
   select(COMID, StreamOrde)
 
 # before I set the 217 NAs to 1:
